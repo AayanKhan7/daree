@@ -34,22 +34,22 @@ const initialRequests: PendingRequest[] = [
 
 const leaderboard = [...initialFriends].sort((a, b) => b.streak - a.streak);
 
-const friendSubmissions: Record<string, { id: string; type: "image" | "video" | "text" | "audio"; content: string; timestamp: string }[]> = {
+const friendSubmissions: Record<string, { id: string; type: "image" | "video" | "text" | "audio"; content: string; timestamp: string; category?: "Social" | "Mental" | "Physical" | "Personal" | "Life" }[]> = {
   "1": [
-    { id: "f1-1", type: "text", content: "Completed the morning dare and shared my gratitude list.", timestamp: "3h ago" },
-    { id: "f1-2", type: "image", content: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80", timestamp: "7h ago" },
+    { id: "f1-1", type: "text", content: "Completed the morning dare and shared my gratitude list.", timestamp: "3h ago", category: "Mental" },
+    { id: "f1-2", type: "image", content: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80", timestamp: "7h ago", category: "Personal" },
   ],
   "2": [
-    { id: "f2-1", type: "text", content: "Challenged myself to try a new recipe today.", timestamp: "5h ago" },
+    { id: "f2-1", type: "text", content: "Challenged myself to try a new recipe today.", timestamp: "5h ago", category: "Life" },
   ],
   "3": [
-    { id: "f3-1", type: "video", content: "video-placeholder", timestamp: "1d ago" },
+    { id: "f3-1", type: "video", content: "video-placeholder", timestamp: "1d ago", category: "Physical" },
   ],
   "4": [
-    { id: "f4-1", type: "audio", content: "audio-placeholder", timestamp: "2d ago" },
+    { id: "f4-1", type: "audio", content: "audio-placeholder", timestamp: "2d ago", category: "Personal" },
   ],
   "5": [
-    { id: "f5-1", type: "text", content: "Hit a new streak milestone today. Feeling proud!", timestamp: "8h ago" },
+    { id: "f5-1", type: "text", content: "Hit a new streak milestone today. Feeling proud!", timestamp: "8h ago", category: "Mental" },
   ],
 };
 

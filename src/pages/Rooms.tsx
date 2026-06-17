@@ -18,6 +18,7 @@ interface RoomSubmission {
   type: "image" | "video" | "text" | "audio";
   content: string;
   timestamp: string;
+  category?: "Social" | "Mental" | "Physical" | "Personal" | "Life";
 }
 
 const Rooms = () => {

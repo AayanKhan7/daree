@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Flame, Sun, Moon } from "lucide-react";
 import PlanModal from "@/components/PlanModal";
 import { signIn, signUp } from "../services/authService";
+import { supabase } from "@/lib/supabase";
 
 const Login = () => {
   const location = useLocation();
@@ -27,21 +28,46 @@ const handleSubmit = async (e: React.FormEvent) => {
 
   try {
     if (isLogin) {
+      // 1. Sign in the user natively
       await signIn(email, password);
-      navigate("/home");
-    } else {
-      if (password !== confirmPassword) return;
+      
+      // 2. Fetch the fresh session explicitly from Supabase
+      const { data: { session } } = await supabase.auth.getSession();
+      const userObj = session?.user;
+      
+      // 3. Fallback check: extract role safely from user_metadata
+      const userRole = userObj?.user_metadata?.role || (userObj as any)?.role;
 
+      if (userRole === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/home");
+      }
+    } else {
+      if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+      }
+
+      // 1. Run signup (making sure metadata is attached)
       await signUp(email, password, username, role, plan);
 
-      // 🔥 THIS IS THE IMPORTANT LINE
+      // 2. Clear credentials log-in signature
       await signIn(email, password);
+      
+      const { data: { session } } = await supabase.auth.getSession();
+      const userObj = session?.user;
+      const userRole = userObj?.user_metadata?.role || (userObj as any)?.role;
 
-      navigate("/home");
+      if (userRole === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/home");
+      }
     }
   } catch (err: any) {
-    console.error("ERROR:", err);
-    alert(err.message);
+    console.error("Authentication Failure Error Dashboard Log:", err);
+    alert(err.message || "An error occurred during authentication.");
   }
 };
 

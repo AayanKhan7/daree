@@ -1,4 +1,4 @@
-import { supabase } from "../lib/supabase";
+import { supabase } from "@/lib/supabase";
 
 // 🔥 SIGN UP
 export const signUp = async (
@@ -8,13 +8,19 @@ export const signUp = async (
   role: "user" | "admin",
   plan: "free" | "pro"
 ) => {
-  // 1. Create auth user
+  // 1. Create auth user and store role/username in user_metadata
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-  });
-
-  if (error) throw error;
+    options: {
+      data: {
+        username,
+        role,
+        plan,
+      },
+    },
+  } as any);
+  if (error) throw new Error(error.message ?? JSON.stringify(error));
 
   // 2. Insert into your users table
   if (data.user) {
@@ -29,7 +35,7 @@ export const signUp = async (
 
     if (dbError) {
       console.error("DB ERROR:", dbError);
-      throw dbError;
+      throw new Error(dbError.message ?? JSON.stringify(dbError));
     }
   }
 
@@ -43,7 +49,7 @@ export const signIn = async (email: string, password: string) => {
     password,
   });
 
-  if (error) throw error;
+  if (error) throw new Error(error.message ?? JSON.stringify(error));
 
   return data;
 };
@@ -51,5 +57,5 @@ export const signIn = async (email: string, password: string) => {
 // 🔥 LOGOUT
 export const signOut = async () => {
   const { error } = await supabase.auth.signOut();
-  if (error) throw error;
+  if (error) throw new Error(error.message ?? JSON.stringify(error));
 };

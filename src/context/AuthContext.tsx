@@ -15,6 +15,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
+  isLoading: boolean;
   logout: () => void;
 }
 
@@ -28,6 +29,7 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // 🔥 SYNC WITH SUPABASE
   useEffect(() => {
@@ -36,36 +38,40 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (data.session) {
         const u = data.session.user;
+        const metadata = u.user_metadata || {};
 
         setUser({
-          username: u.email?.split("@")[0] || "user",
+          username: metadata.username || u.email?.split("@")[0] || "user",
           email: u.email || "",
-          role: "user", // temp (we’ll fix later)
-          plan: "free",
+          role: metadata.role || "user",
+          plan: metadata.plan || "free",
           joinedDate: new Date().toISOString().split("T")[0],
           city: "Unknown",
         });
       }
+      setIsLoading(false);
     };
 
     getSession();
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (_event: any, session: any) => {
         if (session) {
           const u = session.user;
+          const metadata = u.user_metadata || {};
 
           setUser({
-            username: u.email?.split("@")[0] || "user",
+            username: metadata.username || u.email?.split("@")[0] || "user",
             email: u.email || "",
-            role: "user",
-            plan: "free",
+            role: metadata.role || "user",
+            plan: metadata.plan || "free",
             joinedDate: new Date().toISOString().split("T")[0],
             city: "Unknown",
           });
         } else {
           setUser(null);
         }
+        setIsLoading(false);
       }
     );
 
@@ -80,7 +86,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading, logout }}>
       {children}
     </AuthContext.Provider>
   );
